@@ -22,6 +22,23 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // public/monkey.html (standalone page) at /gru/monkey
+  async rewrites() {
+    return [{ source: "/monkey", destination: "/monkey.html" }];
+  },
+  // Short link: kanerowe.net/monkey -> kanerowe.net/gru/monkey
+  async redirects() {
+    return basePath
+      ? [
+          {
+            source: "/monkey",
+            destination: `${basePath}/monkey`,
+            basePath: false as const,
+            permanent: false,
+          },
+        ]
+      : [];
+  },
   // No apex redirect: kanerowe.net/ will later be the main site.
   // This app only owns /gru via basePath in production.
 };
