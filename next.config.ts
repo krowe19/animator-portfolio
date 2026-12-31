@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 // Production deploys under /gru; local `next dev` serves at /
 const basePath = process.env.NODE_ENV === "production" ? "/gru" : "";
 
+const HEALTH_PLAN_ORIGIN = "https://health-plan-puce.vercel.app";
+
 const nextConfig: NextConfig = {
   basePath,
   env: {
@@ -24,7 +26,15 @@ const nextConfig: NextConfig = {
   },
   // public/monkey.html (standalone page) at /gru/monkey
   async rewrites() {
-    return [{ source: "/monkey", destination: "/monkey.html" }];
+    return [
+      { source: "/monkey", destination: "/monkey.html" },
+      // kanerowe.net/health-plan is a separate, password-protected project.
+      ...["/health-plan", "/health-plan/:path*"].map((source) => ({
+        source,
+        destination: `${HEALTH_PLAN_ORIGIN}${source}`,
+        basePath: false as const,
+      })),
+    ];
   },
   // Short link: kanerowe.net/monkey -> kanerowe.net/gru/monkey
   async redirects() {
